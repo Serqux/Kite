@@ -1,0 +1,70 @@
+(* Kite v0.1 — consolidated grammar. Terminals in quotes. x* x+ x? ( ) | as per spec §0.2. *)
+
+module       ::= item+ EOF
+item         ::= fn_def | struct_def | const_decl
+
+fn_def       ::= "fn" IDENT "(" param_list? ")" "->" type block
+param_list   ::= param ( "," param )* ","?
+param        ::= IDENT ":" type
+struct_def   ::= "struct" IDENT "{" field_list? "}"
+field_list   ::= field ( "," field )* ","?
+field        ::= IDENT ":" type
+const_decl   ::= "const" IDENT ( ":" type )? "=" const_expr ";"
+
+type         ::= "void" | "i32" | "i64" | "u64" | "f64" | "bool" | "char" | "str"
+               | slice_type | ref_type | IDENT
+slice_type   ::= "[" "]" type
+ref_type     ::= "&" type | "&" "mut" type
+
+block        ::= "{" statement* "}"
+statement    ::= let_stmt | const_stmt | assign_stmt | out_stmt
+               | if_stmt | while_stmt | for_stmt
+               | return_stmt | break_stmt | continue_stmt
+               | block | call_stmt
+let_stmt     ::= let_init ";"
+let_init     ::= "let" IDENT ( ":" type )? "=" expression
+const_stmt   ::= "const" IDENT ( ":" type )? "=" const_expr ";"
+assign_stmt  ::= assignment ";"
+assignment   ::= lvalue assign_op expression
+assign_op    ::= "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "<<=" | ">>=" | "&=" | "|=" | "^="
+out_stmt     ::= "out" expression ";" | "outln" expression? ";"
+if_stmt      ::= "if" expression block ( "else" ( if_stmt | block ) )?
+while_stmt   ::= "while" expression block
+for_stmt     ::= "for" "(" for_init? ";" expression? ";" for_step? ")" block
+for_init     ::= let_init | expression
+for_step     ::= assignment | expression
+return_stmt  ::= "return" expression? ";"
+break_stmt   ::= "break" ";"
+continue_stmt::= "continue" ";"
+call_stmt    ::= call_expression ";"
+
+expression   ::= logical_or
+logical_or   ::= logical_and ( "||" logical_and )*
+logical_and  ::= equality ( "&&" equality )*
+equality     ::= comparison ( ( "==" | "!=" ) comparison )*
+comparison   ::= bit_or ( ( "<" | "<=" | ">" | ">=" ) bit_or )*
+bit_or       ::= bit_xor ( "|" bit_xor )*
+bit_xor      ::= bit_and ( "^" bit_and )*
+bit_and      ::= shift ( "&" shift )*
+shift        ::= additive ( ( "<<" | ">>" ) additive )*
+additive     ::= multiplicative ( ( "+" | "-" ) multiplicative )*
+multiplicative ::= cast ( ( "*" | "/" | "%" ) cast )*
+cast         ::= unary ( "as" type )*
+unary        ::= ( "-" | "!" | "~" | "*" | "&" | "&" "mut" ) unary | postfix
+postfix      ::= primary postfix_op*
+postfix_op   ::= "(" arg_list? ")" | "[" expression "]" | "." IDENT
+primary      ::= INT | FLOAT | STRING | CHAR_LITERAL | "true" | "false"
+               | "(" expression ")" | array_literal | struct_literal | IDENT
+arg_list     ::= expression ( "," expression )* ","?
+array_literal::= "[" ( expression ( "," expression )* ","? )? "]"
+struct_literal ::= IDENT "{" ( field_init ( "," field_init )* ","? )? "}"
+field_init   ::= IDENT ":" expression
+call_expression ::= IDENT "(" arg_list? ")"
+lvalue       ::= "*" lvalue | lvalue_base
+lvalue_base  ::= IDENT | lvalue_base ( "[" expression "]" | "." IDENT )
+
+(* const_expr: the expression grammar restricted per spec §4.4 note: literals,
+   unary - ~ !, binary operators, references to earlier consts, and
+   array/struct literals of const_exprs. Calls (incl. I/O builtins), 'let'
+   locals, borrows, indexing, and field access are rejected with E4001. *)
+const_expr   ::= expression
