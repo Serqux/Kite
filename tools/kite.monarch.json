@@ -1,0 +1,55 @@
+{
+  "displayName": "Kite",
+  "name": "kite",
+  "ignoreCase": false,
+  "brackets": [
+    { "open": "(", "close": ")", "token": "delimiter.parenthesis" },
+    { "open": "{", "close": "}", "token": "delimiter.curly" },
+    { "open": "[", "close": "]", "token": "delimiter.square" }
+  ],
+  "autoClosingPairs": [
+    { "open": "(", "close": ")" },
+    { "open": "{", "close": "}" },
+    { "open": "[", "close": "]" },
+    { "open": "\"", "close": "\"", "notIn": ["string"] },
+    { "open": "'", "close": "'", "notIn": ["string", "comment"] }
+  ],
+  "surroundingPairs": [
+    { "open": "(", "close": ")" },
+    { "open": "{", "close": "}" },
+    { "open": "[", "close": "]" },
+    { "open": "\"", "close": "\"" },
+    { "open": "'", "close": "'" }
+  ],
+  "tokenizer": {
+    "root": [
+      ["//.*$", "comment.line"],
+      ["/\\*", "comment.block", "@blockComment"],
+      ["\"", "string", "@dstring"],
+      ["'", "string.char", "@cchar"],
+      ["(?:\\d[\\d_]*\\.[\\d_][\\d_]*(?:[eE][+-]?\\d[\\d_]*)?|\\d[\\d_]*[eE][+-]?\\d[\\d_]*)(?:f64)?|\\d[\\d_]*f64", "number.float"],
+      ["(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*)(?:i32|i64|u64)?", "number"],
+      ["\\b(?:void|i32|i64|u64|f64|bool|char|str)\\b", "keyword.type"],
+      ["\\b(?:let|const|fn|struct|if|else|while|for|break|continue|return|out|outln|true|false|as|mut)\\b", "keyword"],
+      [">>=|<<=|\\+=|-=|\\*=|/=|%=|&=|\\|=|\\^=|==|!=|<=|>=|&&|\\|\\||<<|>>|->", "operator"],
+      ["[+\\-*/%!~&|^<>=]", "operator"],
+      ["[.,;:(){}\\[\\]]", "delimiter"],
+      ["[a-zA-Z_][a-zA-Z0-9_]*", "identifier"]
+    ],
+    "blockComment": [
+      ["\\*/", "comment.block", "@pop"],
+      ["[^*/]+", "comment.block"],
+      [".", "comment.block"]
+    ],
+    "dstring": [
+      ["(?:\\\\u\\{[0-9a-fA-F]{1,6}\\}|\\\\x[0-9a-fA-F]{2}|\\\\[ntr0\\\\'\"])", "string.escape"],
+      ["[^\"\\\\]+", "string"],
+      ["\"", "string", "@pop"]
+    ],
+    "cchar": [
+      ["(?:\\\\u\\{[0-9a-fA-F]{1,6}\\}|\\\\x[0-9a-fA-F]{2}|\\\\[ntr0\\\\'\"])", "string.escape"],
+      ["[^'\\\\]", "string.char"],
+      ["'", "string.char", "@pop"]
+    ]
+  }
+}
