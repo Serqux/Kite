@@ -1,0 +1,7 @@
+fn main() -> void {
+    let x = 2 + 3 * 4;
+    let y: f64 = x;
+    y += 0.5;
+    outln y;
+    out x as u64;
+}
